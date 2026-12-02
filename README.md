@@ -19,14 +19,6 @@ Para aplicar as mesmas consultas à base oficial, acesse [Resultados 2026 no Por
 
 1. No MySQL Workbench, conecte-se a um servidor MySQL 8.0 ou superior e crie o banco com `CREATE DATABASE IF NOT EXISTS analise_campanha CHARACTER SET utf8mb4;`.
 2. Se usar o CSV de trabalho, converta-o de Windows-1252 para UTF-8 e mantenha o cabeçalho e o separador por vírgula.
-3. Use o **Table Data Import Wizard** para importar os dados como `votacao_df`. O script usa estas cinco colunas:
-
-   | Coluna | Tipo |
-   | --- | --- |
-   | `nr_zona` | `INT` |
-   | `sq_candidato` | `BIGINT` |
-   | `nm_candidato` | Texto |
-   | `ds_cargo` | Texto |
-   | `qt_votos_nominais_validos` | `INT` |
+3. 3. No **Table Data Import Wizard**, importe o CSV para a tabela `votacao_df`. Na hora de definir os tipos, use `BIGINT` para `sq_candidato` e `INT` para `nr_zona` e `qt_votos_nominais_validos`. Deixe `nm_candidato` e `ds_cargo` como texto.
 
 4. Abra o arquivo [analise_campanha.sql](analise_campanha.sql) no Workbench e execute as sete consultas.
