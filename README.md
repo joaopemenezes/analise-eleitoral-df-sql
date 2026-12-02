@@ -1,26 +1,32 @@
-# Análise da votação por zona eleitoral no Distrito Federal
+# Análise da votação por zona eleitoral no DF com MySQL
 
-Projeto em MySQL que analisa votos nominais válidos por zona eleitoral. O script reúne sete consultas sobre volume de votos, quantidade de candidatos com registro, ranking, três primeiros colocados, margem entre os dois primeiros e participação percentual por zona. Também apresenta os votos para governador por candidato e zona.
+Usei SQL para analisar como os votos válidos se distribuíram entre 19 zonas eleitorais do Distrito Federal. Para deputado distrital, comparei o volume de votos por zona, montei o ranking dos candidatos e calculei a diferença entre os dois primeiros colocados. Também analisei a votação para governador por candidato e zona.
+
+## O que encontrei
+
+- A **zona 15** teve o maior total de votos nominais válidos para deputado distrital na base, com **126.960 votos**.
+- A **zona 17** teve a menor diferença entre os dois primeiros colocados: **2 votos**. O primeiro recebeu 6.537 votos e o segundo, 6.535.
+
+Além da contagem de votos, calculei quanto cada candidato a deputado distrital recebeu do total de votos válidos para o cargo na própria zona. Para montar o ranking, usei `ROW_NUMBER()` e ordenei os empates pelo código do candidato.
 
 ## Base de dados
 
-A análise usa o arquivo de trabalho `votacao_df_2026_compativel_workbench.csv`, com 11.381 registros de 19 zonas do DF. O arquivo identifica os registros como referentes ao primeiro turno de 2026. A origem exata e a autorização de redistribuição dessa versão ainda precisam ser confirmadas.
+Trabalhei com o arquivo `votacao_df_2026_compativel_workbench.csv`, que tem 11.381 registros identificados como do primeiro turno de 2026. Os resultados acima foram calculados com esse arquivo. A origem exata dessa versão e a permissão para redistribuí-la ainda precisam ser confirmadas.
 
-O TSE disponibiliza a série **Votação nominal por município e zona** na página [Resultados 2026 do Portal de Dados Abertos](https://dadosabertos.tse.jus.br/dataset/resultados-2026). Os números abaixo foram calculados sobre o CSV de trabalho. Uma execução com a base oficial pode produzir outros valores.
+Para aplicar as mesmas consultas à base oficial, acesse [Resultados 2026 no Portal de Dados Abertos do TSE](https://dadosabertos.tse.jus.br/dataset/resultados-2026), baixe **Votação nominal por município e zona** e filtre o DF e o primeiro turno. Os resultados podem variar conforme a base utilizada.
 
-## Dois resultados
+## Como rodar
 
-| Análise | Resultado no CSV de trabalho |
-| --- | --- |
-| Zona com mais votos nominais válidos para deputado distrital | A zona 15 teve **126.960 votos**. |
-| Menor margem entre os dois primeiros para deputado distrital | A zona 17 teve uma diferença de **2 votos**. O primeiro registrou 6.537 e o segundo, 6.535. |
+1. No MySQL Workbench, conecte-se a um servidor MySQL 8.0 ou superior e crie o banco com `CREATE DATABASE IF NOT EXISTS analise_campanha CHARACTER SET utf8mb4;`.
+2. Se usar o CSV de trabalho, converta-o de Windows-1252 para UTF-8 e mantenha o cabeçalho e o separador por vírgula.
+3. Use o **Table Data Import Wizard** para importar os dados como `votacao_df`. O script usa estas cinco colunas:
 
-## Como reproduzir
+   | Coluna | Tipo |
+   | --- | --- |
+   | `nr_zona` | `INT` |
+   | `sq_candidato` | `BIGINT` |
+   | `nm_candidato` | Texto |
+   | `ds_cargo` | Texto |
+   | `qt_votos_nominais_validos` | `INT` |
 
-1. Use MySQL 8.0 ou superior e abra uma conexão no MySQL Workbench.
-2. Crie o schema com `CREATE DATABASE IF NOT EXISTS analise_campanha CHARACTER SET utf8mb4;`.
-3. Converta o CSV de trabalho de Windows-1252 para UTF-8, preservando o cabeçalho e a vírgula como delimitador.
-4. No schema `analise_campanha`, use **Table Data Import Wizard** e importe o CSV convertido para a tabela `votacao_df`. Configure `sq_candidato` como `BIGINT`, `nr_zona` e `qt_votos_nominais_validos` como inteiros, e `nm_candidato` e `ds_cargo` como texto.
-5. Abra [analise_campanha.sql](analise_campanha.sql) no Workbench e execute o script inteiro.
-
-Para usar o arquivo do portal como alternativa, filtre o DF e o primeiro turno e mantenha os nomes das cinco colunas indicadas no passo 4. No ranking, candidatos empatados em votos são ordenados por `sq_candidato`. O percentual considera o total de votos nominais válidos para deputado distrital na respectiva zona.
+4. Abra o arquivo [analise_campanha.sql](analise_campanha.sql) no Workbench e execute as sete consultas.
